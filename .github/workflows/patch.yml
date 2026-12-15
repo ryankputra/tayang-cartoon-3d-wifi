@@ -1,0 +1,101 @@
+# Re-render a subset of blocks and join them with the chunks of an earlier run.
+# Used for small fixes: no need to render all 20 blocks again.
+name: patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "block indices to re-render, comma separated (e.g. 5,6)"
+        required: true
+        default: "5,6"
+      base_run:
+        description: "run id that holds the chunk-* artifacts for every other block"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  COMP: WifiShort
+  TOTAL: 2598
+  BLOCK: 130
+  AUDIO: public/audio/mix.wav
+  OUT: blocky-rahasia-sinyal-wifi.mp4
+
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        idx: ${{ fromJSON(github.event.inputs.only != '' && format('[{0}]', github.event.inputs.only) || '[]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: render chunk
+        env:
+          IDX: ${{ matrix.idx }}
+        run: |
+          S=$((IDX * BLOCK))
+          E=$((S + BLOCK - 1))
+          if [ "$E" -ge "$TOTAL" ]; then E=$((TOTAL - 1)); fi
+          for try in 1 2 3; do
+            npx remotion render src/index.ts "$COMP" "out/chunk-$IDX.mp4" \
+              --gl=swangle --muted --frames="$S-$E" --concurrency=2 --timeout=900000 && exit 0
+            rm -f "out/chunk-$IDX.mp4"
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.idx }}
+          path: out/chunk-${{ matrix.idx }}.mp4
+          retention-days: 2
+
+  join:
+    needs: chunk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: download base chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: out
+          run-id: ${{ inputs.base_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: download patched chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: out
+      - name: concat and mux audio
+        run: |
+          ls -lh out | head -30
+          for i in $(seq 0 19); do echo "file 'chunk-$i.mp4'"; done > out/list.txt
+          ffmpeg -y -f concat -safe 0 -i out/list.txt -c:v libx264 -crf 16 -pix_fmt yuv420p -r 30 out/video.mp4
+          mkdir -p renders
+          if [ -f "$AUDIO" ]; then
+            ffmpeg -y -i out/video.mp4 -i "$AUDIO" -c:v copy -c:a aac -b:a 192k -shortest "renders/$OUT"
+          else
+            cp out/video.mp4 "renders/$OUT"
+          fi
+          ls -lh "renders/$OUT"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of default=nw=1 "renders/$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final
+          path: renders/*.mp4
+          retention-days: 7
