@@ -175,7 +175,7 @@ export class World {
     for (const m of [this.sunDisc, this.sunHalo]) { m.frustumCulled = false; m.layers.set(NOINK); R.add(m); }
     this.hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 0.9);
     this.sun = new THREE.DirectionalLight("#fff0d6", 2.6);
-    this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024);
     R.add(this.hemi, this.sun, this.sun.target);
     const cloudLooks: Look[] = ["day", "golden", "dusk", "night"];
     for (const l of cloudLooks) this.cloudMaps[l] = [0, 1, 2, 3].map((k) => cloudHD(k, LOOK_ALL[l].cloud));

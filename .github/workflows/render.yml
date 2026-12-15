@@ -11,7 +11,7 @@ permissions:
 env:
   COMP: WifiShort
   TOTAL: 2598
-  BLOCK: 150
+  BLOCK: 130
   AUDIO: public/audio/mix.wav
   OUT: blocky-rahasia-sinyal-wifi.mp4
 
@@ -40,10 +40,10 @@ jobs:
   chunk:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 240
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4

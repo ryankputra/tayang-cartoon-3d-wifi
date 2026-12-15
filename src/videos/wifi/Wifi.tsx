@@ -20,7 +20,7 @@ import { GRADE_FOR, GRADE_STRENGTH } from "./looks";
 export const WIFI_FRAMES = TOTAL;
 const FREEZE = 2553;
 
-const toggles = () => ({ ink: true, lens: true, pre: true, bloom: true, grade: true,
+const toggles = () => ({ ink: true, lens: true, pre: true, bloom: true, grade: true, msaa: 2,
   ...((getInputProps() as { post?: Record<string, boolean> }).post ?? {}) });
 
 const makeBloom = () => {
@@ -55,7 +55,7 @@ const Inner: React.FC<{ id: number; kit: Kit; f: number }> = ({ id, kit, f }) =>
   }), [camera, scene]);
   useEffect(() => () => fx.ink.dispose(), [fx]);
   const post = useMemo(() => (
-    <EffectComposer multisampling={4}>
+    <EffectComposer multisampling={on.msaa}>
       {on.ink ? <primitive object={fx.ink} dispose={null} /> : null}
       {on.lens && on.pre ? <primitive object={fx.lens.pre} dispose={null} /> : null}
       {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : null}
