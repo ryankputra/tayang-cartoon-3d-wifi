@@ -194,7 +194,7 @@ export const camAt = (id: number, f: number): Cam => {
     }
     default: {
       // 23: clean hard cut back to the little bathroom, hold 1.5 s, freeze + flash
-      return push(C([B.x + 0.45, 1.55, B.z + 2.15], [B.x, 1.12, B.z - 0.7], 44, 0.07), 1 - 0.05 * u);
+      return push(C([B.x + 0.42, 1.56, B.z + 2.45], [B.x - 0.34, 1.1, B.z - 0.7], 46, 0.07), 1 - 0.05 * u);
     }
   }
 };

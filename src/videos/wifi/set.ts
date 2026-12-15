@@ -703,7 +703,7 @@ export class World {
     this.foam.visible = setStreet && id >= 14 && id <= 22;
     const glassOn = !(id >= 14) && !(id === 13 && t > 42.32);
     this.windows.visible = glassOn;
-    this.wash.visible = setStreet && id >= 3 && id <= 5;
+    this.wash.visible = setStreet && id >= 3 && id <= 6;
 
     // floodlights grow in 10, stay up through the wide
     const towersOn = setStreet && id >= 10 && id <= 22;
