@@ -100,8 +100,8 @@ export const camAt = (id: number, f: number): Cam => {
     }
     case 5: {
       // slow slide along the mirror as it is mounted
-      const a = C([-4.6, 1.5, 0.9], [-1.2, 1.35, HOME.z], 42, 0.06);
-      const b = C([2.6, 1.45, 1.4], [-1.2, 1.3, HOME.z], 40, 0.02);
+      const a = C([-4.6, 1.5, 0.9], [-1.0, 1.35, HOME.z], 42, 0.06);
+      const b = C([1.15, 1.45, 1.5], [-0.7, 1.3, HOME.z + 0.1], 40, 0.02);
       return push(lerpC(a, b, e), 1 - 0.05 * u);
     }
     case 6: {
@@ -111,26 +111,26 @@ export const camAt = (id: number, f: number): Cam => {
       return push(c0(lerpC(a, b, e), u), 1 - 0.05 * u);
     }
     case 7: {
-      // high wide, camera descends with the dome
-      const y = mix(19, 10.5, Math.min(1, u * 1.2));
-      return push(C([6, y, 26], [0, mix(6, 3.2, u), -6], 46, 0.05), 1 - 0.04 * u);
+      // wide outside the dome: it falls over the block, rim and skyline stay in frame
+      const y = mix(21, 15, Math.min(1, u * 1.05));
+      return push(C([9, y, 72], [0, mix(13, 6, u), -4], 42, 0.05), 1 - 0.02 * u);
     }
     case 8: return push(C([2, 8.5, 12], [-6, 20, -30], 44, -0.06), 1 - 0.05 * u);
     case 9: {
       // dark corridor glide (phone light)
-      const a = C([4.5, 1.55, 3.2], [0, 1.2, -7], 44, 0.08);
-      const b = C([1.2, 1.4, 0.6], [0, 1.1, -7], 42, 0.03);
+      const a = C([3.2, 1.55, 4.0], [0.0, 1.25, -2.2], 46, 0.08);
+      const b = C([1.0, 1.42, 1.7], [0.05, 1.2, -1.5], 46, 0.03);
       return push(lerpC(a, b, e), 1 - 0.05 * u);
     }
     case 10: {
-      // crane up as the floodlights grow
-      const c = C([5.5, mix(1.0, 8.5, e), mix(9, 11.5, e)], [0, mix(2, 6.2, e), -2], 46, 0.06);
+      // crane up as the floodlights grow: the two far towers and their heads stay in frame
+      const c = C([4.4, mix(1.5, 6.6, e), mix(11.5, 14.5, e)], [0.3, mix(3.4, 6.1, e), -8.5], 52, 0.06);
       return push(c, 1 - 0.04 * u);
     }
     case 11: {
       // wide, then push into the swarm
-      const a = C([0.5, 3.2, 12.5], [1.5, 4.4, -1], 46, 0.05);
-      const b = C([2.6, 4.7, 3.2], [2.2, 6.2, -0.5], 36, -0.04);
+      const a = C([0.5, 3.2, 13.5], [0.6, 4.6, -2], 50, 0.05);
+      const b = C([1.9, 4.6, 3.6], [1.1, 5.2, -1.2], 40, -0.04);
       return push(lerpC(a, b, glide(clamp01((u - 0.3) / 0.7))), 1 - 0.05 * u);
     }
     case 12: {
@@ -186,11 +186,14 @@ export const camAt = (id: number, f: number): Cam => {
     case 21: {
       // push in to the green tap, then his face
       if (u < 0.55) return push(C([B.x + 0.5, 1.55, B.z + 1.1], [B.x + 0.55, 0.95, B.z - 0.9], 44, 0.06), 1 - 0.1 * (u / 0.55));
-      return push(C([B.x + 0.25, 1.4, B.z + 0.55], [B.x, 1.2, B.z - 0.6], 36, -0.05), 1 - 0.08 * ((u - 0.55) / 0.45));
+      // his face, with the crown of the head and the cap kept inside the framing
+      return push(C([B.x + 0.28, 1.5, B.z + 1.2], [B.x, 1.34, B.z - 0.55], 40, -0.05), 1 - 0.04 * ((u - 0.55) / 0.45));
     }
     case 22: {
-      // wide epic night, creep in
-      return push(C([6.4, 3.0, 13.5], [0.6, 6.2, -9], 46, -0.06), 1 - 0.06 * u);
+      // wide epic first (billboard, reactor, dome, floodlights), then the crane drifts in on the tiny closet
+      const wide = C([1.2, mix(2.1, 2.7, e), mix(11.6, 10.6, e)], [0.9, mix(4.0, 4.6, e), -7], 52, -0.05);
+      const close = C([1.95, 1.15, 2.5], [1.62, 0.74, -2.1], 44, -0.03);
+      return push(lerpC(wide, close, glide(clamp01((u - 0.5) / 0.5))), 1 - 0.03 * u);
     }
     default: {
       // 23: clean hard cut back to the little bathroom, hold 1.5 s, freeze + flash

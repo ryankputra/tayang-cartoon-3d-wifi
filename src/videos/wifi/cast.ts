@@ -362,6 +362,8 @@ const hammerK = (t: number) => {
 };
 
 const fireT = (t: number) => clamp01((t - 15.4) / 0.9);
+/** where the candle-carrying neighbours stand in beat 9 (close enough to read in the vertical frame) */
+const CANDLE_SPOTS: [number, number][] = [[-0.85, -4.0], [0.9, -4.6], [-1.5, -6.2], [1.6, -6.0], [0, -7.4]];
 const BILL_AT = at(63.3);
 
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
@@ -448,15 +450,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (t < 23.4) out.fx.push({ key: "love", cw: 400, ch: 200, draw: (p) => { const g = p.g, gr = g.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, "rgba(255,150,70,0.9)"); gr.addColorStop(1, "rgba(255,150,70,0)"); g.fillStyle = gr; g.fillRect(0, 0, 400, 200); }, x: -6, y: 15, z: -28, w: 9, h: 5, soft: true });
       break;
     case 9: {
-      // candles in the dark corridor, phone light on Budi's face
-      crowd(cam, out, t, 5, (i) => (i % 2 ? "nervous" : "dazed"), () => ({}), [[-4.2, -3.2], [4.1, -3.4], [-5.2, 0.2], [5.0, -0.4], [-2.8, 2.4]]);
-      for (const [x, z] of [[-4.2, -3.2], [4.1, -3.4], [-5.2, 0.2], [5.0, -0.4], [-2.8, 2.4]]) {
-        out.fx.push({ key: "candle", cw: 120, ch: 220, draw: candleDraw, x, y: 1.1, z: z + 0.25, w: 0.16, h: 0.3 });
-        glowCard(out, x, 1.34, z + 0.24, 0.5, 0.5);
+      // candles in the dark corridor, phone light on Budi's face: the neighbours crowd in close, each holding a candle
+      crowd(cam, out, t, 5, (i) => (i % 2 ? "nervous" : "dazed"), () => ({}), CANDLE_SPOTS);
+      for (const [x, z] of CANDLE_SPOTS) {
+        out.fx.push({ key: "candle", cw: 120, ch: 220, draw: candleDraw, x, y: 1.12, z: z + 0.28, w: 0.17, h: 0.32 });
+        glowCard(out, x, 1.38, z + 0.26, 0.3, 0.3);
       }
       bBudi(cam, out, 0.05, 0, -1.4, { mode: "stand", expr: "nervous", look: -1 }, t, 1, 1);
       phone(out, "off", 0.3, 1.1, -1.15, 0.2, 0.06);
-      glowCard(out, 0.3, 1.25, -1.1, 1.2, 1.7);
+      glowCard(out, 0.3, 1.22, -1.1, 0.34, 0.5);
       for (let i = 0; i < 3; i++) {
         const u = ((t * 0.7 + i * 0.31) % 1);
         out.fx.push({ key: `drip${q(u, 20)}`, cw: 60, ch: 120, draw: (p) => { p.ell(30, 40, 7, 14, "#bfe4f4", 3); p.ell(30, 90, 5, 9, "#bfe4f4", 0); }, x: -3 + i * 3.2, y: 6.5 - u * 6.3, z: i % 2 ? -6 : -1, w: 0.06, h: 0.12 });
@@ -472,11 +474,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       crowd(cam, out, t, 5, () => "pained", (i) => (i < 2 ? {} : {}));
       for (let i = 0; i < 3; i++) out.fx.push({ key: "pinch", cw: 320, ch: 200, draw: pinchNose, x: -4.4 + i * 4.3, y: 1.55, z: i === 1 ? 1.6 : -2.2, w: 0.22, h: 0.14 });
       bBudi(cam, out, 0.2, 0, -1.0, { mode: "stand", expr: "pained", look: 1, headTilt: -4 }, t, 1, 1);
-      // the swarm: 70 mosquitoes orbiting under the near floodlight
-      for (let i = 0; i < 70; i++) {
-        const a = t * (1.1 + hh(i) * 1.6) + hh(i, 2) * 6.28, r = 0.8 + hh(i, 3) * 3.0;
-        const y = 4.2 + hh(i, 4) * 3.4 + 0.5 * Math.sin(t * 2 + i);
-        out.fx.push({ key: `mosq${i % 3}`, cw: 120, ch: 90, draw: mosquitoDraw, x: 2.2 + Math.cos(a) * r, y, z: -0.5 + Math.sin(a) * r * 0.7, w: 0.18, h: 0.135, rot: a * 0.3 });
+      // the swarm: giant mosquitoes droning right beside Budi, under the near floodlight
+      for (let i = 0; i < 26; i++) {
+        const a = t * (1.1 + hh(i) * 1.6) + hh(i, 2) * 6.28, r = 0.5 + hh(i, 3) * 2.0;
+        const y = 3.0 + hh(i, 4) * 2.8 + 0.45 * Math.sin(t * 2 + i);
+        out.fx.push({ key: `mosq${i % 3}`, cw: 120, ch: 90, draw: mosquitoDraw, x: 1.5 + Math.cos(a) * r, y, z: -1.2 + Math.sin(a) * r * 0.7, w: 0.5, h: 0.38, rot: a * 0.3 });
       }
       for (let i = 0; i < 3; i++) out.fx.push({ key: `note${i % 2}`, cw: 220, ch: 260, draw: (p) => { p.ell(70, 200, 30, 22, "#2a2438", 6); p.stroke([[98, 196], [98, 60]], 9); p.poly([[98, 60], [150, 86], [150, 116], [98, 92]], "#2a2438", 6); }, x: 3.2 + i * 0.5, y: 5.6 + i * 0.4, z: 0.4, w: 0.24, h: 0.28, rot: 0.4 * Math.sin(t + i) });
       break;
@@ -491,7 +493,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const x = -0.3 + (hh(i, 5) - 0.5) * 4.4 + (i % 2 ? 1 : -1) * Math.min(2.2, Math.max(0, age) * 1.5);
         const z = -0.6 + (hh(i, 6) - 0.5) * 3.2;
         out.fx.push({ key: i % 2 ? "frogT" : "frog", cw: 320, ch: 300, draw: frogDraw(i % 3 === 1), x, y: 0.35 + hop * 0.35, z, w: 0.9, h: 0.84, rot: (hop - 0.5) * 0.3 });
-        if (i % 3 === 1 && age > 0) for (let n = 0; n < 3; n++) out.fx.push({ key: `mosq${n % 3}`, cw: 120, ch: 90, draw: mosquitoDraw, x: x + (n - 1) * 0.3, y: 1.4 + hop * 0.5, z: z + 0.2, w: 0.14, h: 0.1 });
+        if (i % 3 === 1 && age > 0) for (let n = 0; n < 3; n++) out.fx.push({ key: `mosq${n % 3}`, cw: 120, ch: 90, draw: mosquitoDraw, x: x + (n - 1) * 0.35, y: 1.4 + hop * 0.5, z: z + 0.2, w: 0.32, h: 0.24 });
       }
       break;
     }
@@ -581,8 +583,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 22: {
       bBudi(cam, out, 1.6, 0.12, -2.05, { mode: "sit", seat: 110, expr: "smile", look: 0 }, t, 1, 0.62);
-      phone(out, "tiktok", 1.68, 0.92, -1.98, 0.13, 0.06);
-      glowCard(out, 1.68, 0.95, -1.95, 0.7, 0.9);
+      phone(out, "tiktok", 1.58, 0.74, -1.95, 0.13, 0.06);
+      glowCard(out, 1.58, 0.78, -1.92, 0.4, 0.52);
       break;
     }
     default: {

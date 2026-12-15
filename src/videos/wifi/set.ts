@@ -194,8 +194,8 @@ export class World {
 
     // ---- the lamp/steam sprites that animate ----
     this.bathGlow = glowSprite(glowTex(), "#ffe4b0", 1.1); this.bathGlow.position.set(BATH.x, 2.18, BATH.z - 0.25); this.bath.add(this.bathGlow);
-    this.closetGlow = glowSprite(glowTex(), "#ffdca8", 0.8); this.closetGlow.position.set(1.6, 0.8, -2.0); this.closet.add(this.closetGlow);
-    for (const [x, y, z, s] of [[-10, 8.6, 7.5, 0.9], [10, 8.6, 7.5, 0.9], [-10, 8.6, 1.0, 0.9], [10, 8.6, 1.0, 0.9]] as const) {
+    this.closetGlow = glowSprite(glowTex(), "#ffdca8", 0.45); this.closetGlow.position.set(1.6, 0.8, -2.0); this.closet.add(this.closetGlow);
+    for (const [x, y, z, s] of [[-6.8, 8.6, -18.0, 2.3], [6.8, 8.6, -18.0, 2.3], [-9.5, 8.6, -4.6, 1.8], [9.5, 8.6, -4.6, 1.8]] as const) {
       const g = glowSprite(glowTex(), "#fff8e0", s * 2.4); g.position.set(x, y, z); this.street.add(g); this.lampGlows.push(g);
     }
     this.beamMat = new THREE.MeshBasicMaterial({ color: "#fff7d8", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -483,7 +483,7 @@ export class World {
   }
 
   private buildTowers() {
-    const targets: [number, number][] = [[-10, 7.5], [10, 7.5], [-10, 1.0], [10, 1.0]];
+    const targets: [number, number][] = [[-6.8, -18.0], [6.8, -18.0], [-9.5, -4.6], [9.5, -4.6]];
     for (const [x, z] of targets) {
       const t = new THREE.Group(); t.position.set(x, 0, z);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 8.2, 10), this.M.metal);
@@ -647,6 +647,8 @@ export class World {
     this.sunDir.copy(sd);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    // beats 10-11 are "cahayanya terang benderang": the floodlights flood the block with white light
+    if (setStreet && (id === 10 || id === 11)) { this.hemi.intensity *= 2.7; this.sun.intensity *= 2.0; }
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
     this.sun.position.copy(focus).addScaledVector(sd, 220); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
@@ -715,7 +717,7 @@ export class World {
       }
     }
     this.beamMat.opacity = towersOn && id <= 12 || towersOn && id >= 20
-      ? (look === "night" || look === "dark" ? 0.05 : 0.025) * (id === 10 ? smooth((t - 28.8) / 1.2) : 1) : 0;
+      ? (look === "night" || look === "dark" ? (id === 10 || id === 11 ? 0.2 : 0.05) : 0.025) * (id === 10 ? smooth((t - 28.8) / 1.2) : 1) : 0;
     for (const gl of this.lampGlows) gl.visible = towersOn;
 
     // transformer dies in 19
