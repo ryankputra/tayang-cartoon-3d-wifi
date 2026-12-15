@@ -363,7 +363,7 @@ const hammerK = (t: number) => {
 
 const fireT = (t: number) => clamp01((t - 15.4) / 0.9);
 /** where the candle-carrying neighbours stand in beat 9 (close enough to read in the vertical frame) */
-const CANDLE_SPOTS: [number, number][] = [[-0.85, -4.0], [0.9, -4.6], [-1.5, -6.2], [1.6, -6.0], [0, -7.4]];
+const CANDLE_SPOTS: [number, number][] = [[-2.74, -4.3], [-0.66, -4.7], [-0.03, -5.0], [0.66, -5.4], [1.33, -5.5]];
 const BILL_AT = at(63.3);
 
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
@@ -445,10 +445,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 7:
       break;
-    case 8:
-      // last warm sliver at the rim, then nothing
-      if (t < 23.4) out.fx.push({ key: "love", cw: 400, ch: 200, draw: (p) => { const g = p.g, gr = g.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, "rgba(255,150,70,0.9)"); gr.addColorStop(1, "rgba(255,150,70,0)"); g.fillStyle = gr; g.fillRect(0, 0, 400, 200); }, x: -6, y: 15, z: -28, w: 9, h: 5, soft: true });
+    case 8: {
+      // last warm sliver at the rim: the dome's edge eats it between 23.4 and 23.9
+      const k = clamp01((t - 23.4) / 0.5);
+      if (t < 23.9) out.fx.push({ key: `love${q(k, 10)}`, cw: 400, ch: 200, draw: (p) => {
+        const g = p.g, a = 1 - k;
+        g.save(); g.translate(200, 100); g.scale(1, 0.5);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, 200);
+        gr.addColorStop(0, `rgba(255,214,150,${0.95 * a})`);
+        gr.addColorStop(0.45, `rgba(255,168,92,${0.7 * a})`);
+        gr.addColorStop(1, "rgba(255,150,70,0)");
+        g.fillStyle = gr; g.fillRect(-200, -200, 400, 400);
+        g.restore();
+      }, x: -6 + k * 1.8, y: 15 + k * 1.8, z: -28, w: 12 * (1 - 0.85 * k), h: 12 * (1 - 0.85 * k), soft: true });
       break;
+    }
     case 9: {
       // candles in the dark corridor, phone light on Budi's face: the neighbours crowd in close, each holding a candle
       crowd(cam, out, t, 5, (i) => (i % 2 ? "nervous" : "dazed"), () => ({}), CANDLE_SPOTS);
@@ -456,9 +467,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         out.fx.push({ key: "candle", cw: 120, ch: 220, draw: candleDraw, x, y: 1.12, z: z + 0.28, w: 0.17, h: 0.32 });
         glowCard(out, x, 1.38, z + 0.26, 0.3, 0.3);
       }
-      bBudi(cam, out, 0.05, 0, -1.4, { mode: "stand", expr: "nervous", look: -1 }, t, 1, 1);
-      phone(out, "off", 0.3, 1.1, -1.15, 0.2, 0.06);
-      glowCard(out, 0.3, 1.22, -1.1, 0.34, 0.5);
+      bBudi(cam, out, -0.25, 0, -1.4, { mode: "stand", expr: "nervous", look: -1 }, t, 1, 1);
+      phone(out, "off", 0.0, 1.1, -1.15, 0.2, 0.06);
+      glowCard(out, 0.0, 1.22, -1.1, 0.34, 0.5);
       for (let i = 0; i < 3; i++) {
         const u = ((t * 0.7 + i * 0.31) % 1);
         out.fx.push({ key: `drip${q(u, 20)}`, cw: 60, ch: 120, draw: (p) => { p.ell(30, 40, 7, 14, "#bfe4f4", 3); p.ell(30, 90, 5, 9, "#bfe4f4", 0); }, x: -3 + i * 3.2, y: 6.5 - u * 6.3, z: i % 2 ? -6 : -1, w: 0.06, h: 0.12 });

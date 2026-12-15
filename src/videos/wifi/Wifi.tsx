@@ -14,7 +14,7 @@ import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur } from "../bridge/lensblur";
 import { GradeEffect } from "../bridge/grade";
 import { Kit } from "../bridge/build";
-import { TOTAL, beatAt, dofAt, focusAt, flashAt, lookFor, Look } from "./story";
+import { TOTAL, beatAt, dofAt, fadeAt, focusAt, flashAt, lookFor, Look } from "./story";
 import { GRADE_FOR, GRADE_STRENGTH } from "./looks";
 
 export const WIFI_FRAMES = TOTAL;
@@ -90,6 +90,7 @@ export const WifiShort: React.FC = () => {
   if (!kit) return null;
   const f = Math.min(frame, FREEZE);
   const flash = flashAt(frame);
+  const fade = fadeAt(frame);
   return (
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       <AbsoluteFill>
@@ -99,6 +100,7 @@ export const WifiShort: React.FC = () => {
         </ThreeCanvas>
       </AbsoluteFill>
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
+      {fade > 0 && <AbsoluteFill style={{ background: "#000000", opacity: fade }} />}
     </AbsoluteFill>
   );
 };

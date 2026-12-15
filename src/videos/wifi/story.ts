@@ -50,9 +50,15 @@ export const beatAt = (f: number) => shotAt(f).id;
 
 /** the light actually used: the dome closes in shot 8, the block dies in shot 19 */
 export const lookFor = (id: number, f: number): Look => {
-  if (id === 8 && f >= at(23.35)) return "dark";
+  if (id === 8 && f >= at(23.94)) return "dark";
   if (id === 19 && f >= at(63.32)) return "dark";
   return BEATS[id - 1].look;
+};
+
+/** 3-frame fade to black that closes shot 8 (the dome shuts on the last light) */
+export const fadeAt = (f: number): number => {
+  const a = at(23.9), b = at(24.0) + 1;
+  return f >= a && f < b ? clamp01((f + 1 - a) / (b - a)) : 0;
 };
 
 /** consequence frames: 0-3 frames before "tapi" (or the beat's own hook word) */
@@ -117,10 +123,10 @@ export const camAt = (id: number, f: number): Cam => {
     }
     case 8: return push(C([2, 8.5, 12], [-6, 20, -30], 44, -0.06), 1 - 0.05 * u);
     case 9: {
-      // dark corridor glide (phone light)
-      const a = C([3.2, 1.55, 4.0], [0.0, 1.25, -2.2], 46, 0.08);
-      const b = C([1.0, 1.42, 1.7], [0.05, 1.2, -1.5], 46, 0.03);
-      return push(lerpC(a, b, e), 1 - 0.05 * u);
+      // dark corridor glide (phone light): held back far enough that all five candles read
+      const a = C([4.01, 1.68, 5.9], [0.0, 1.3, -2.6], 50, 0.08);
+      const b = C([3.06, 1.6, 5.11], [0.02, 1.26, -2.8], 52, 0.03);
+      return push(lerpC(a, b, e), 1 - 0.03 * u);
     }
     case 10: {
       // crane up as the floodlights grow: the two far towers and their heads stay in frame

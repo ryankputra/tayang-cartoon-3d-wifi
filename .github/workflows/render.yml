@@ -4,6 +4,11 @@ name: render
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "block indices to render, comma separated (empty = all)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -26,15 +31,18 @@ jobs:
         env:
           TOTAL: ${{ env.TOTAL }}
           BLOCK: ${{ env.BLOCK }}
+          ONLY: ${{ inputs.only }}
         run: |
           python3 - <<'PY'
           import json, math, os
           total = int(os.environ["TOTAL"]); block = int(os.environ["BLOCK"])
           blocks = math.ceil(total / block)
+          only = [v.strip() for v in (os.environ.get("ONLY") or "").split(",") if v.strip()]
+          idx = [int(v) for v in only] if only else list(range(blocks))
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write("matrix=" + json.dumps({"idx": list(range(blocks))}) + "\n")
+              f.write("matrix=" + json.dumps({"idx": idx}) + "\n")
               f.write(f"blocks={blocks}\n")
-          print(f"{total} frames = {blocks} blocks")
+          print(f"{total} frames = {blocks} blocks; this run renders {idx}")
           PY
 
   chunk:
@@ -73,6 +81,7 @@ jobs:
 
   join:
     needs: [plan, chunk]
+    if: inputs.only == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

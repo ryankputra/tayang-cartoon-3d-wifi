@@ -7,6 +7,10 @@ on:
       run_id:
         description: run id that holds the chunk-* artifacts
         required: true
+      patch_run:
+        description: optional run id whose chunk-* artifacts replace the ones above (partial re-render)
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -31,6 +35,14 @@ jobs:
           merge-multiple: true
           path: out
           run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: inputs.patch_run != ''
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: out
+          run-id: ${{ inputs.patch_run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: concat and mux audio
         run: |
